@@ -43,7 +43,14 @@
       text-align: center;
     }
 
-    #generate-btn {
+    #sentence-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    #card-container button {
       font-family: inherit;
       font-size: 1rem;
       color: #000000;
@@ -54,8 +61,16 @@
       cursor: pointer;
     }
 
-    #generate-btn:hover {
+    #card-container button:hover {
       background: #d9d9d9;
+    }
+
+    #card-container #swap-btn {
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      font-size: 1.3rem;
+      line-height: 1;
     }
   </style>
 </head>
@@ -63,7 +78,10 @@
 <body onload="card_gen()">
 
   <div id="card-container">
-    <span id="card-sentence"></span>
+    <div id="sentence-group">
+      <span id="card-sentence"></span>
+      <button id="swap-btn" onclick="swap_nouns()" title="Swap nouns" aria-label="Swap nouns">&#8644;</button>
+    </div>
     <button id="generate-btn" onclick="card_gen()">Generate another</button>
   </div>
 
@@ -71,6 +89,8 @@
   function pickRandom(list) {
     return list[Math.floor(Math.random() * list.length)];
   }
+
+  var card = {}; // the question and nouns on screen, kept so they can be swapped
 
   function card_gen() {
     var rand_question = pickRandom(questions);
@@ -81,9 +101,21 @@
       rand_noun2 = pickRandom(nouns);
     } while (rand_noun2 === rand_noun1)
 
-    var question = rand_question
-      .replace("_", "<u>" + rand_noun1 + "</u>")
-      .replace("_", "<u>" + rand_noun2 + "</u>");
+    card = { question: rand_question, noun1: rand_noun1, noun2: rand_noun2 };
+    show_card();
+  }
+
+  function swap_nouns() {
+    var noun1 = card.noun1;
+    card.noun1 = card.noun2;
+    card.noun2 = noun1;
+    show_card();
+  }
+
+  function show_card() {
+    var question = card.question
+      .replace("_", "<u>" + card.noun1 + "</u>")
+      .replace("_", "<u>" + card.noun2 + "</u>");
 
     document.getElementById("card-sentence").innerHTML = question;
   }
